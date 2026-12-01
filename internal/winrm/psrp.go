@@ -339,24 +339,12 @@ func renderOutput(d *serialization.Deserializer, msg *messages.Message) string {
 		}
 		var b strings.Builder
 		for _, v := range vals {
-			// The remote formatter pads each line to the host console width,
-			// so strip trailing whitespace to drop the padding (keeping the
-			// full content, unwrapped).
-			fmt.Fprintln(&b, trimRightLines(stringifyPS(v)))
+			fmt.Fprintln(&b, stringifyPS(v))
 		}
 		return b.String()
 	default:
 		return ""
 	}
-}
-
-// trimRightLines drops trailing whitespace from every line.
-func trimRightLines(s string) string {
-	lines := strings.Split(s, "\n")
-	for i, ln := range lines {
-		lines[i] = strings.TrimRight(ln, " \t\r")
-	}
-	return strings.Join(lines, "\n")
 }
 
 func stringifyPS(v interface{}) string {

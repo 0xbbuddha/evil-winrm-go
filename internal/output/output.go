@@ -79,6 +79,9 @@ func (p *Printer) Errorf(format string, a ...any) { p.emit(red, "[-]", format, a
 // Output prints command output to stdout and the log, ensuring a trailing
 // newline. It centralizes the "print then pad a newline" the callers repeated.
 func (p *Printer) Output(s string) {
+	// PowerShell's table formatter (Out-String -Width / remote host width) pads
+	// each line to the console width, so strip trailing whitespace per line.
+	s = trimTrailingPerLine(s)
 	if s == "" {
 		return
 	}
@@ -103,4 +106,14 @@ func (p *Printer) LogCommand(path, line string) {
 // Prompt returns the colored interactive prompt for the given remote path.
 func (p *Printer) Prompt(path string) string {
 	return p.paint(yellow+bold, "evil-winrm-go") + p.paint(blue, " PS ") + p.paint(green, path+"> ")
+}
+
+// trimTrailingPerLine drops trailing whitespace from every line (padding the
+// remote formatter adds), without reflowing content.
+func trimTrailingPerLine(s string) string {
+	lines := strings.Split(s, "\n")
+	for i, ln := range lines {
+		lines[i] = strings.TrimRight(ln, " \t\r")
+	}
+	return strings.Join(lines, "\n")
 }
