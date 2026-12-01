@@ -69,10 +69,9 @@ CGO_ENABLED=0 go build -ldflags="-s -w" -o evil-winrm-go .
 | Flag | Description |
 |------|-------------|
 | `-i` | Target IP or hostname (or use `-targets`) |
-| `-u` | Username |
+| `-u` | Username (for a domain account use `DOMAIN\user` or `user@domain`) |
 | `-p` | Password |
 | `-H` | NT hash for pass-the-hash (`NT` or `LM:NT`) |
-| `-d` | Domain |
 | `-S` | Use HTTPS/SSL |
 | `-P` | WinRM port (default 5985, or 5986 with `-S`) |
 | `-k` | Skip TLS certificate verification (default true) |

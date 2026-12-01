@@ -32,7 +32,6 @@ type Config struct {
 	Username string
 	Password string
 	Hash     string // hex NT hash for pass-the-hash
-	Domain   string
 	CACert   []byte
 	Timeout  time.Duration
 
@@ -78,9 +77,6 @@ func New(cfg Config) (*Client, error) {
 	}
 
 	user := cfg.Username
-	if cfg.Domain != "" && mode == authNTLM {
-		user = cfg.Domain + "\\" + cfg.Username
-	}
 
 	certPEM, keyPEM, err := readKeyPair(cfg)
 	if err != nil {

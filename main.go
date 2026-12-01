@@ -38,7 +38,6 @@ func main() {
 		user     = flag.String("u", "", "username")
 		pass     = flag.String("p", "", "password")
 		hash     = flag.String("H", "", "NT hash for pass-the-hash")
-		domain   = flag.String("d", "", "domain (NTLM: NetBIOS domain)")
 		ssl      = flag.Bool("S", false, "use HTTPS/SSL")
 		insecure = flag.Bool("k", true, "skip TLS certificate verification")
 		command  = flag.String("c", "", "run a single command then exit")
@@ -94,7 +93,6 @@ func main() {
 		Username:  *user,
 		Password:  *pass,
 		Hash:      normalizeHash(*hash),
-		Domain:    *domain,
 		CACert:    ca,
 		Timeout:   180 * time.Second,
 		Kerberos:  *kerberos,

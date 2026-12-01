@@ -59,9 +59,6 @@ func ntHash(password string) (string, error) {
 // pass-the-hash, otherwise one derived from the password.
 func psrpAuth(cfg Config) (user, secret string, err error) {
 	user = cfg.Username
-	if cfg.Domain != "" {
-		user = cfg.Domain + "\\" + cfg.Username
-	}
 	if cfg.Hash != "" {
 		return user, cfg.Hash, nil
 	}
