@@ -1,6 +1,21 @@
 package winrm
 
-import "testing"
+import (
+	"errors"
+	"testing"
+)
+
+func TestCmdShellBlocked(t *testing.T) {
+	if !cmdShellBlocked(errors.New("open shell: received error response")) {
+		t.Fatal("WSMan fault should trigger PSRP fallback")
+	}
+	if cmdShellBlocked(errors.New("http error 401: unauthorized")) {
+		t.Fatal("auth failure must not trigger fallback")
+	}
+	if cmdShellBlocked(nil) {
+		t.Fatal("nil must not trigger fallback")
+	}
+}
 
 func TestSplitPathMarker(t *testing.T) {
 	m := "@@M@@"

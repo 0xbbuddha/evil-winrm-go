@@ -54,6 +54,15 @@ func (c *Client) openSession(ctx context.Context, first string) (string, error) 
 
 	shell, err := c.wc.CreateShell()
 	if err != nil {
+		// The account may reach the PowerShell endpoint but not the cmd shell,
+		// which faults the Create. Fall back to PSRP instead of giving up.
+		if cmdShellBlocked(err) {
+			c.cfg.PSRP = true
+			if err := c.ensurePSRP(ctx); err != nil {
+				return "", err
+			}
+			return c.psrpRun(ctx, first)
+		}
 		return "", fmt.Errorf("open shell: %w", err)
 	}
 	cmd, err := shell.ExecuteWithContext(ctx, "powershell.exe",

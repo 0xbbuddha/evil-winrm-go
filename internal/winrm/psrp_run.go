@@ -13,6 +13,14 @@ import (
 // objects (strings) rather than Console writes. The two wrappers below carry
 // the markers the callers already expect back on the pipeline.
 
+// cmdShellBlocked reports whether a CreateShell error is the WSMan fault the
+// server returns when the cmd shell is denied (as opposed to an auth or
+// connection failure). masterzen reports that fault as "received error
+// response"; auth failures surface as "http error 401" instead.
+func cmdShellBlocked(err error) bool {
+	return err != nil && strings.Contains(err.Error(), "received error response")
+}
+
 // documentsCD starts the runspace in the user's Documents folder, matching the
 // other transports' startup. The pool keeps the location across pipelines.
 const documentsCD = `$d=[Environment]::GetFolderPath('MyDocuments');if($d -and (Test-Path -LiteralPath $d)){Set-Location -LiteralPath $d}`
