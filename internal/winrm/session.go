@@ -29,6 +29,12 @@ type psSession struct {
 // directory (the user's Documents folder when that folder exists). first, when
 // set, runs inside that same startup, before any idle Receive can delay it.
 func (c *Client) openSession(ctx context.Context, first string) (string, error) {
+	if c.cfg.PSRP {
+		if err := c.ensurePSRP(ctx); err != nil {
+			return "", err
+		}
+		return c.psrpRun(ctx, first)
+	}
 	if c.sess != nil {
 		if first == "" {
 			return "", nil
@@ -85,6 +91,10 @@ func (c *Client) openSession(ctx context.Context, first string) (string, error) 
 // Sending Signal or DeleteShell afterwards would dial a new connection and
 // authenticate again, which is the wait exit used to pay.
 func (c *Client) Close() error {
+	if c.psrp != nil {
+		c.psrp.Close()
+		c.psrp = nil
+	}
 	if c.conns != nil && c.conns.drop() {
 		c.sess = nil
 		return nil

@@ -45,6 +45,9 @@ func (c *Client) Path() string { return c.path }
 // variables and functions survive until the session closes. The working
 // directory is tracked from the marker that process prints after every command.
 func (c *Client) RunPS(ctx context.Context, userCmd string) (string, error) {
+	if c.cfg.PSRP {
+		return c.psrpRun(ctx, userCmd)
+	}
 	if c.sess != nil {
 		out, path, err := c.sess.exec(ctx, userCmd)
 		if path != "" {

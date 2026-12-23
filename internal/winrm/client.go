@@ -45,6 +45,12 @@ type Config struct {
 	// Certificate mutual auth. Both files are PEM. Requires HTTPS.
 	CertFile string
 	KeyFile  string
+
+	// PSRP runs commands over the PowerShell remoting endpoint instead of the
+	// WinRS cmd shell. Needed when the account may use Microsoft.PowerShell but
+	// not the cmd shell (the cmd CreateShell then faults with "received error
+	// response").
+	PSRP bool
 }
 
 type authKind int
@@ -65,6 +71,7 @@ type Client struct {
 	mode    authKind
 	scripts []string // remote paths loaded into the persistent session
 	sess    *psSession
+	psrp    *PSRPSession // set in PSRP mode; replaces the cmd-shell session
 	conns   *connSet
 }
 
@@ -233,6 +240,10 @@ func (c *Client) Ping(ctx context.Context) error {
 // run executes a raw PowerShell snippet and returns stdout, stderr and the exit
 // code. It is the low-level primitive behind RunPS and the file helpers.
 func (c *Client) run(ctx context.Context, ps string) (stdout, stderr string, code int, err error) {
+	if c.cfg.PSRP {
+		stdout, stderr, err = c.runPSRP(ctx, ps)
+		return stdout, stderr, 0, err
+	}
 	var out, errb bytes.Buffer
 	code, err = c.wc.RunWithContext(ctx, winrm.Powershell(ps), &out, &errb)
 	return out.String(), errb.String(), code, err

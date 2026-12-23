@@ -39,6 +39,7 @@ func main() {
 		pass     = flag.String("p", "", "password")
 		hash     = flag.String("H", "", "NT hash for pass-the-hash")
 		ssl      = flag.Bool("S", false, "use HTTPS/SSL")
+		psrp     = flag.Bool("psrp", false, "use the PowerShell remoting endpoint instead of the cmd shell")
 		insecure = flag.Bool("k", true, "skip TLS certificate verification")
 		command  = flag.String("c", "", "run a single command then exit")
 		targets  = flag.String("targets", "", "file of hosts (one per line) to run -c against")
@@ -102,6 +103,7 @@ func main() {
 		KrbConfig: *krb5conf,
 		CertFile:  *certFile,
 		KeyFile:   *keyFile,
+		PSRP:      *psrp,
 	}
 
 	out := output.New()
